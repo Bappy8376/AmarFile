@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আমার ফাইল | Amar File — P2P File Transfer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Bengali', 'Noto Sans Devanagari', 'sans-serif'],
+          },
+          animation: {
+            'radar-ping': 'radarPing 3.2s cubic-bezier(0, 0, 0.2, 1) infinite',
+            'radar-ping-delay-1': 'radarPing 3.2s cubic-bezier(0, 0, 0.2, 1) 1.05s infinite',
+            'radar-ping-delay-2': 'radarPing 3.2s cubic-bezier(0, 0, 0.2, 1) 2.1s infinite',
+            'float': 'float 4s ease-in-out infinite',
+          },
+          keyframes: {
+            radarPing: {
+              '0%': { transform: 'scale(0.35)', opacity: '0.75' },
+              '100%': { transform: 'scale(2.2)', opacity: '0' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom glassmorphism & scrollbar refinements */
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .radar-ring {
+      pointer-events: none;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 flex flex-col overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+  <!-- Ambient Background Glows -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-500/15 dark:bg-indigo-600/20 blur-3xl"></div>
+    <div class="absolute top-1/2 -right-32 w-96 h-96 rounded-full bg-cyan-500/15 dark:bg-cyan-500/15 blur-3xl"></div>
+    <div class="absolute -bottom-32 left-1/3 w-80 h-80 rounded-full bg-violet-500/10 dark:bg-violet-600/15 blur-3xl"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="relative z-20 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+    <!-- Brand -->
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25 text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-300 bg-clip-text text-transparent" data-i18n="appName">
+          আমার ফাইল | Amar File
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span data-i18n="networkStatus">লোকাল নেটওয়ার্কে সক্রিয়</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Room / Pair Button -->
+      <button id="btnPairRoom" class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 glass border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs sm:text-sm font-medium shadow-sm transition-all active:scale-95">
+        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+        <span class="hidden sm:inline" data-i18n="pairBtn">রুম কোড</span>
+      </button>
+
+      <!-- Settings Button -->
+      <button id="btnSettings" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 glass border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm transition-all active:scale-95" aria-label="Settings">
+        <svg class="w-5 h-5 text-slate-700 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col items-center justify-between gap-6">
+
+    <!-- Global Drag & Drop Overlay -->
+    <div id="dragOverlay" class="fixed inset-0 z-50 bg-indigo-600/20 dark:bg-indigo-950/60 glass hidden items-center justify-center p-6 transition-opacity">
+      <div class="w-full max-w-md rounded-3xl border-2 border-dashed border-indigo-400 bg-white/90 dark:bg-slate-900/90 p-10 text-center shadow-2xl">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-1" data-i18n="dropTitle">ফাইল এখানে ছেড়ে দিন</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="dropSub">যেকোনো ডিভাইস নির্বাচন করে পাঠাতে পারবেন</p>
+      </div>
+    </div>
+
+    <!-- Radar & Nearby Devices Section -->
+    <section class="w-full flex-1 flex flex-col items-center justify-center py-4 min-h-[380px] sm:min-h-[440px]">
+      <!-- Radar Container -->
+      <div class="relative w-full max-w-2xl flex flex-col items-center justify-center">
+        <!-- Animated Radar Rings -->
+        <div class="relative flex items-center justify-center w-64 h-64 sm:w-80 sm:h-80">
+          <div class="radar-ring absolute inset-0 rounded-full border border-indigo-500/30 dark:border-indigo-400/25 animate-radar-ping"></div>
+          <div class="radar-ring absolute inset-0 rounded-full border border-cyan-500/25 dark:border-cyan-400/20 animate-radar-ping-delay-1"></div>
+          <div class="radar-ring absolute inset-0 rounded-full border border-indigo-500/20 dark:border-indigo-400/15 animate-radar-ping-delay-2"></div>
+
+          <!-- Center User Device Node -->
+          <div class="relative z-10 flex flex-col items-center text-center animate-float">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-indigo-500 to-cyan-500 p-0.5 shadow-xl shadow-indigo-500/30">
+              <div class="w-full h-full rounded-[22px] bg-white dark:bg-slate-900 flex items-center justify-center">
+                <svg class="w-9 h-9 sm:w-10 sm:h-10 text-indigo-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+            <span class="mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm" id="myDeviceNameBadge">
+              Bappy's PC
+            </span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-1" data-i18n="youLabel">আপনার ডিভাইস</span>
+          </div>
+        </div>
+
+        <!-- Nearby Devices Grid -->
+        <div class="w-full mt-4 sm:mt-6">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="nearbyDevices">
+              আশেপাশের ডিভাইসসমূহ
+            </h2>
+            <span class="text-xs text-indigo-600 dark:text-indigo-400 font-medium" id="deviceCountBadge">3 টি ডিভাইস</span>
+          </div>
+
+          <div id="devicesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <!-- Devices injected dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Transfers & History Panel -->
+    <section id="transfersSection" class="w-full max-w-2xl hidden">
+      <div class="rounded-2xl bg-white/80 dark:bg-slate-900/75 glass border border-slate-200/80 dark:border-slate-800 p-4 shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+            <span data-i18n="activeTransfers">ফাইল ট্রান্সফার</span>
+          </h3>
+          <button id="btnClearTransfers" class="text-xs text-slate-500 hover:text-rose-500 transition-colors" data-i18n="clearBtn">মুছে ফেলুন</button>
+        </div>
+        <div id="transfersList" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+          <!-- Transfer items injected here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Tip Banner -->
+    <div class="w-full max-w-2xl rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/10 border border-indigo-500/20 px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-indigo-800 dark:text-indigo-200">
+      <svg class="w-5 h-5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <p data-i18n="tipText">টিপস: যেকোনো ডিভাইসে ক্লিক করে ফাইল বা মেসেজ পাঠান। রিয়েল-টাইম টেস্ট করতে এই পেজটি আরেকটি ট্যাবে ওপেন করুন!</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/60 dark:border-slate-800/60">
+    <p class="font-medium">
+      <span data-i18n="appName">আমার ফাইল | Amar File</span> &bull;
+      <span class="text-indigo-600 dark:text-indigo-400 font-semibold">Developed by Bappy Boshu</span>
+    </p>
+  </footer>
+
+  <!-- Hidden File Input -->
+  <input type="file" id="hiddenFileInput" multiple class="hidden" />
+
+  <!-- Device Action Modal (Send File or Text) -->
+  <div id="sendModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/60 glass">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div id="sendModalIcon" class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center"></div>
+          <div>
+            <h3 class="font-bold text-base" id="sendModalDeviceName">Device</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="chooseAction">কী পাঠাতে চান তা নির্বাচন করুন</p>
+          </div>
+        </div>
+        <button onclick="closeModal('sendModal')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <button id="btnPickFiles" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition-all active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+          </svg>
+          <span data-i18n="selectFilesBtn">ফাইল নির্বাচন করুন</span>
+        </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+          <span class="flex-shrink mx-3 text-xs text-slate-400" data-i18n="orText">অথবা</span>
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+
+        <textarea id="textMessageInput" rows="3" class="w-full rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none" placeholder="মেসেজ বা লিংক লিখুন..."></textarea>
+        <button id="btnSendText" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-medium text-sm transition-all active:scale-95" data-i18n="sendTextBtn">
+          মেসেজ পাঠান
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming File / Message Modal -->
+  <div id="incomingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 glass">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-base" data-i18n="incomingTitle">নতুন ফাইল এসেছে!</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400" id="incomingFromText">From: Android Phone</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-100 dark:bg-slate-800/70 p-4 mb-5">
+        <p class="text-sm font-semibold truncate" id="incomingFileName">document.pdf</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="incomingFileSize">2.4 MB</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="btnDeclineIncoming" class="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-all" data-i18n="declineBtn">
+          বাতিল করুন
+        </button>
+        <button id="btnAcceptIncoming" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-lg shadow-emerald-500/25 transition-all" data-i18n="acceptBtn">
+          গ্রহণ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/60 glass">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-lg font-bold" data-i18n="settingsTitle">সেটিংস</h3>
+        <button onclick="closeModal('settingsModal')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Device Name -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2" data-i18n="deviceNameLabel">ডিভাইসের নাম</label>
+          <input type="text" id="inputDeviceName" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Language Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2" data-i18n="languageLabel">ভাষা / Language</label>
+          <select id="selectLanguage" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+          </select>
+        </div>
+
+        <!-- Theme Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2" data-i18n="themeLabel">থিম</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-theme-opt="light" class="theme-opt-btn py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium transition-all" data-i18n="themeLight">লাইট</button>
+            <button type="button" data-theme-opt="dark" class="theme-opt-btn py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium transition-all" data-i18n="themeDark">ডার্ক</button>
+            <button type="button" data-theme-opt="system" class="theme-opt-btn py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium transition-all" data-i18n="themeSystem">সিস্টেম</button>
+          </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-sm font-medium" data-i18n="autoAcceptLabel">স্বয়ংক্রিয়ভাবে ফাইল গ্রহণ</span>
+            <input type="checkbox" id="toggleAutoAccept" class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-sm font-medium" data-i18n="soundLabel">সাউন্ড নোটিফিকেশন</span>
+            <input type="checkbox" id="toggleSound" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+        </div>
+
+        <!-- About / Developer -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-center">
+          <p class="text-xs text-slate-500 dark:text-slate-400">আমার ফাইল | Amar File v1.0</p>
+          <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">Developed by Bappy Boshu</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pair / Room Code Modal -->
+  <div id="pairModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/60 glass">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl text-center">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold" data-i18n="pairModalTitle">রুম কোড দিয়ে পেয়ার করুন</h3>
+        <button onclick="closeModal('pairModal')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Stylistic QR Badge -->
+      <div class="w-36 h-36 mx-auto mb-4 rounded-2xl bg-white p-3 shadow-inner border border-slate-200 flex items-center justify-center">
+        <svg class="w-full h-full text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+          <rect x="8" y="8" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="16" y="16" width="10" height="10" rx="2"/>
+          <rect x="66" y="8" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="74" y="16" width="10" height="10" rx="2"/>
+          <rect x="8" y="66" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+          <rect x="16" y="74" width="10" height="10" rx="2"/>
+          <rect x="44" y="12" width="8" height="8" rx="1"/>
+          <rect x="44" y="28" width="8" height="16" rx="1"/>
+          <rect x="12" y="44" width="16" height="8" rx="1"/>
+          <rect x="36" y="52" width="16" height="8" rx="1"/>
+          <rect x="60" y="44" width="8" height="20" rx="1"/>
+          <rect x="76" y="44" width="12" height="8" rx="1"/>
+          <rect x="44" y="72" width="16" height="8" rx="1"/>
+          <rect x="68" y="68" width="20" height="20" rx="3"/>
+        </svg>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-2" data-i18n="yourRoomCode">আপনার ৬-ডিজিটের রুম কোড</p>
+      <div class="text-2xl font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 py-2.5 rounded-2xl mb-4" id="roomCodeDisplay">
+        482 915
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="joinCodeInput" maxlength="6" class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-center font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="000000" />
+        <button id="btnJoinRoom" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all" data-i18n="joinBtn">যুক্ত হোন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    // ==========================================
+    // 1. i18n Translations (Bengali, English, Hindi)
+    // ==========================================
+    const translations = {
+      bn: {
+        appName: "আমার ফাইল | Amar File",
+        networkStatus: "লোকাল নেটওয়ার্কে সক্রিয়",
+        pairBtn: "রুম কোড",
+        dropTitle: "ফাইল এখানে ছেড়ে দিন",
+        dropSub: "যেকোনো ডিভাইস নির্বাচন করে পাঠাতে পারবেন",
+        youLabel: "আপনার ডিভাইস",
+        nearbyDevices: "আশেপাশের ডিভাইসসমূহ",
+        activeTransfers: "ফাইল ট্রান্সফার",
+        clearBtn: "মুছে ফেলুন",
+        tipText: "টিপস: যেকোনো ডিভাইসে ক্লিক করে ফাইল বা মেসেজ পাঠান। রিয়েল-টাইম টেস্ট করতে এই পেজটি আরেকটি ট্যাবে ওপেন করুন!",
+        chooseAction: "কী পাঠাতে চান তা নির্বাচন করুন",
+        selectFilesBtn: "ফাইল নির্বাচন করুন",
+        orText: "অথবা",
+        sendTextBtn: "মেসেজ পাঠান",
+        incomingTitle: "নতুন ফাইল এসেছে!",
+        declineBtn: "বাতিল করুন",
+        acceptBtn: "গ্রহণ করুন",
+        settingsTitle: "সেটিংস",
+        deviceNameLabel: "ডিভাইসের নাম",
+        languageLabel: "ভাষা / Language",
+        themeLabel: "থিম",
+        themeLight: "লাইট",
+        themeDark: "ডার্ক",
+        themeSystem: "সিস্টেম",
+        autoAcceptLabel: "স্বয়ংক্রিয়ভাবে ফাইল গ্রহণ",
+        soundLabel: "সাউন্ড নোটিফিকেশন",
+        pairModalTitle: "রুম কোড দিয়ে পেয়ার করুন",
+        yourRoomCode: "আপনার ৬-ডিজিটের রুম কোড",
+        joinBtn: "যুক্ত হোন",
+        devicesCount: (n) => `${n} টি ডিভাইস`,
+        toastSent: "ফাইল পাঠানো সম্পন্ন হয়েছে!",
+        toastTextSent: "মেসেজ পাঠানো হয়েছে!",
+        toastJoined: "রুমে সফলভাবে যুক্ত হয়েছেন!",
+        toastInvalidCode: "সঠিক ৬-ডিজিটের কোড দিন।",
+        textPlaceholder: "মেসেজ বা লিংক লিখুন..."
+      },
+      en: {
+        appName: "Amar File | আমার ফাইল",
+        networkStatus: "Active on Local Network",
+        pairBtn: "Room Code",
+        dropTitle: "Drop files here",
+        dropSub: "Select any device to send files",
+        youLabel: "Your Device",
+        nearbyDevices: "Nearby Devices",
+        activeTransfers: "File Transfers",
+        clearBtn: "Clear",
+        tipText: "Tip: Click any device to send files or text. Open this page in another tab to test real-time P2P transfer!",
+        chooseAction: "Choose what to send",
+        selectFilesBtn: "Select Files",
+        orText: "OR",
+        sendTextBtn: "Send Message",
+        incomingTitle: "Incoming File!",
+        declineBtn: "Decline",
+        acceptBtn: "Accept",
+        settingsTitle: "Settings",
+        deviceNameLabel: "Device Name",
+        languageLabel: "Language / ভাষা",
+        themeLabel: "Theme",
+        themeLight: "Light",
+        themeDark: "Dark",
+        themeSystem: "System",
+        autoAcceptLabel: "Auto-accept incoming files",
+        soundLabel: "Sound notifications",
+        pairModalTitle: "Pair via Room Code",
+        yourRoomCode: "Your 6-digit Room Code",
+        joinBtn: "Join",
+        devicesCount: (n) => `${n} Devices`,
+        toastSent: "File transfer completed!",
+        toastTextSent: "Message sent!",
+        toastJoined: "Successfully joined room!",
+        toastInvalidCode: "Please enter a valid 6-digit code.",
+        textPlaceholder: "Type a message or link..."
+      },
+      hi: {
+        appName: "आमार फाइल | Amar File",
+        networkStatus: "लोकल नेटवर्क पर सक्रिय",
+        pairBtn: "रूम कोड",
+        dropTitle: "फ़ाइलें यहाँ छोड़ें",
+        dropSub: "भेजने के लिए किसी भी डिवाइस को चुनें",
+        youLabel: "आपका डिवाइस",
+        nearbyDevices: "आस-पास के डिवाइस",
+        activeTransfers: "फ़ाइल ट्रांसफ़र",
+        clearBtn: "साफ़ करें",
+        tipText: "सुझाव: फ़ाइल या संदेश भेजने के लिए किसी भी डिवाइस पर क्लिक करें। रीयल-टाइम टेस्ट के लिए इसे दूसरे टैब में खोलें!",
+        chooseAction: "चुनें कि क्या भेजना है",
+        selectFilesBtn: "फ़ाइलें चुनें",
+        orText: "या",
+        sendTextBtn: "संदेश भेजें",
+        incomingTitle: "नई फ़ाइल आई है!",
+        declineBtn: "अस्वीकार करें",
+        acceptBtn: "स्वीकार करें",
+        settingsTitle: "सेटिंग्स",
+        deviceNameLabel: "डिवाइस का नाम",
+        languageLabel: "भाषा / Language",
+        themeLabel: "थीम",
+        themeLight: "लाइट",
+        themeDark: "डार्क",
+        themeSystem: "सिस्टम",
+        autoAcceptLabel: "फ़ाइलें स्वतः स्वीकार करें",
+        soundLabel: "ध्वनि सूचनाएं",
+        pairModalTitle: "रूम कोड से पेयर करें",
+        yourRoomCode: "आपका 6-अंकीय रूम कोड",
+        joinBtn: "जुड़ें",
+        devicesCount: (n) => `${n} डिवाइस`,
+        toastSent: "फ़ाइल सफलतापूर्वक भेजी गई!",
+        toastTextSent: "संदेश भेजा गया!",
+        toastJoined: "रूम में सफलतापूर्वक जुड़ गए!",
+        toastInvalidCode: "कृपया 6-अंकीय कोड दर्ज करें।",
+        textPlaceholder: "संदेश या लिंक लिखें..."
+      }
+    };
+
+    // ==========================================
+    // 2. App State & Persistence
+    // ==========================================
+    const myId = 'dev-' + Math.random().toString(36).substring(2, 9);
+    const state = {
+      lang: localStorage.getItem('amarfile_lang') || 'bn',
+      theme: localStorage.getItem('amarfile_theme') || 'dark',
+      deviceName: localStorage.getItem('amarfile_name') || "Bappy's PC",
+      autoAccept: localStorage.getItem('amarfile_auto') === 'true',
+      sound: localStorage.getItem('amarfile_sound') !== 'false',
+      selectedTarget: null,
+      pendingIncoming: null,
+      simulatedDevices: [
+        { id: 'sim-1', name: 'Android Phone', type: 'phone', os: 'Android 15', isReal: false },
+        { id: 'sim-2', name: 'Office Laptop', type: 'laptop', os: 'Windows 11', isReal: false },
+        { id: 'sim-3', name: 'iPad Air', type: 'tablet', os: 'iPadOS', isReal: false }
+      ],
+      realPeers: new Map()
+    };
+
+    // ==========================================
+    // 3. Web Audio API Chime
+    // ==========================================
+    function playChime() {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12); // A5
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 4. Theme & Language Application
+    // ==========================================
+    function applyTheme(theme) {
+      state.theme = theme;
+      localStorage.setItem('amarfile_theme', theme);
+      const html = document.documentElement;
+      if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+      document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+        const active = btn.dataset.themeOpt === theme;
+        btn.classList.toggle('bg-indigo-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-indigo-600', active);
+      });
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      localStorage.setItem('amarfile_lang', lang);
+      const t = translations[lang] || translations.bn;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key] && typeof t[key] === 'string') {
+          el.textContent = t[key];
+        }
+      });
+      document.getElementById('textMessageInput').placeholder = t.textPlaceholder;
+      renderDevices();
+    }
+
+    // ==========================================
+    // 5. BroadcastChannel (Real Tab-to-Tab P2P)
+    // ==========================================
+    const channel = new BroadcastChannel('amar_file_p2p_channel');
+
+    function broadcastPresence() {
+      channel.postMessage({ type: 'presence', id: myId, name: state.deviceName });
+    }
+
+    channel.onmessage = (event) => {
+      const data = event.data;
+      if (!data || data.id === myId) return;
+
+      if (data.type === 'presence') {
+        if (!state.realPeers.has(data.id)) {
+          state.realPeers.set(data.id, { id: data.id, name: data.name, type: 'laptop', os: 'Browser Tab', isReal: true });
+          renderDevices();
+          broadcastPresence();
+        } else {
+          state.realPeers.get(data.id).name = data.name;
+          renderDevices();
+        }
+      } else if (data.type === 'file-offer' && data.targetId === myId) {
+        handleIncomingOffer(data);
+      } else if (data.type === 'text-message' && data.targetId === myId) {
+        playChime();
+        showToast(`${data.senderName}: "${data.text}"`, 'info');
+      }
+    };
+
+    // ==========================================
+    // 6. Render Devices
+    // ==========================================
+    function getDeviceIcon(type) {
+      if (type === 'phone') {
+        return `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>`;
+      }
+      if (type === 'tablet') {
+        return `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>`;
+      }
+      return `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`;
+    }
+
+    function renderDevices() {
+      const grid = document.getElementById('devicesGrid');
+      const allDevices = [...Array.from(state.realPeers.values()), ...state.simulatedDevices];
+      const t = translations[state.lang] || translations.bn;
+      document.getElementById('deviceCountBadge').textContent = t.devicesCount(allDevices.length);
+
+      grid.innerHTML = allDevices.map(dev => `
+        <button onclick="openSendModal('${dev.id}')" class="group text-left p-4 rounded-2xl bg-white/80 dark:bg-slate-900/75 glass border border-slate-200/80 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl ${dev.isReal ? 'bg-emerald-500/15 text-emerald-500' : 'bg-indigo-500/15 text-indigo-500'} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            ${getDeviceIcon(dev.type)}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-sm truncate">${dev.name}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${dev.os}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // ==========================================
+    // 7. File Transfer & Simulation Logic
+    // ==========================================
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function openSendModal(deviceId) {
+      const allDevices = [...Array.from(state.realPeers.values()), ...state.simulatedDevices];
+      const dev = allDevices.find(d => d.id === deviceId);
+      if (!dev) return;
+      state.selectedTarget = dev;
+      document.getElementById('sendModalDeviceName').textContent = dev.name;
+      document.getElementById('sendModalIcon').innerHTML = getDeviceIcon(dev.type);
+      openModal('sendModal');
+    }
+
+    function sendFilesToTarget(files) {
+      if (!state.selectedTarget || !files.length) return;
+      const target = state.selectedTarget;
+      closeModal('sendModal');
+
+      Array.from(files).forEach(file => {
+        const transferId = 'tr-' + Math.random().toString(36).substring(2, 8);
+        addTransferUI(transferId, file.name, file.size, target.name);
+
+        if (target.isReal) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            channel.postMessage({
+              type: 'file-offer',
+              targetId: target.id,
+              senderId: myId,
+              senderName: state.deviceName,
+              fileName: file.name,
+              fileSize: file.size,
+              fileData: reader.result
+            });
+            completeTransferUI(transferId);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          // Simulated progress
+          let progress = 0;
+          const interval = setInterval(() => {
+            progress += Math.floor(Math.random() * 22) + 12;
+            if (progress >= 100) {
+              progress = 100;
+              clearInterval(interval);
+              completeTransferUI(transferId);
+            } else {
+              updateTransferUI(transferId, progress);
+            }
+          }, 220);
+        }
+      });
+    }
+
+    function addTransferUI(id, name, size, targetName) {
+      document.getElementById('transfersSection').classList.remove('hidden');
+      const list = document.getElementById('transfersList');
+      const item = document.createElement('div');
+      item.id = id;
+      item.className = 'p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60';
+      item.innerHTML = `
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-semibold truncate max-w-[65%]">${name}</span>
+          <span class="text-slate-500 dark:text-slate-400">${formatBytes(size)} &rarr; ${targetName}</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div class="progress-bar h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-200" style="width: 10%"></div>
+        </div>
+      `;
+      list.prepend(item);
+    }
+
+    function updateTransferUI(id, pct) {
+      const el = document.querySelector(`#${id} .progress-bar`);
+      if (el) el.style.width = `${pct}%`;
+    }
+
+    function completeTransferUI(id) {
+      const el = document.querySelector(`#${id} .progress-bar`);
+      if (el) {
+        el.style.width = '100%';
+        el.classList.remove('from-indigo-500', 'to-cyan-400');
+        el.classList.add('bg-emerald-500');
+      }
+      playChime();
+      showToast(translations[state.lang].toastSent, 'success');
+    }
+
+    function handleIncomingOffer(data) {
+      playChime();
+      if (state.autoAccept) {
+        triggerDownload(data.fileName, data.fileData);
+        showToast(`${data.fileName} (${data.senderName})`, 'success');
+        return;
+      }
+      state.pendingIncoming = data;
+      document.getElementById('incomingFromText').textContent = `From: ${data.senderName}`;
+      document.getElementById('incomingFileName').textContent = data.fileName;
+      document.getElementById('incomingFileSize').textContent = formatBytes(data.fileSize);
+      openModal('incomingModal');
+    }
+
+    function triggerDownload(filename, dataUrl) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // ==========================================
+    // 8. Modals & Toasts
+    // ==========================================
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const color = type === 'success' ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'border-indigo-500/40 bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100';
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl glass border shadow-lg text-xs font-medium transition-all duration-300 ${color}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ==========================================
+    // 9. Event Listeners & Init
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Init UI from state
+      document.getElementById('myDeviceNameBadge').textContent = state.deviceName;
+      document.getElementById('inputDeviceName').value = state.deviceName;
+      document.getElementById('selectLanguage').value = state.lang;
+      document.getElementById('toggleAutoAccept').checked = state.autoAccept;
+      document.getElementById('toggleSound').checked = state.sound;
+
+      applyTheme(state.theme);
+      applyLanguage(state.lang);
+      broadcastPresence();
+
+      // Settings Modal
+      document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
+      document.getElementById('btnPairRoom').addEventListener('click', () => openModal('pairModal'));
+
+      document.getElementById('inputDeviceName').addEventListener('input', (e) => {
+        state.deviceName = e.target.value.trim() || "Bappy's PC";
+        localStorage.setItem('amarfile_name', state.deviceName);
+        document.getElementById('myDeviceNameBadge').textContent = state.deviceName;
+        broadcastPresence();
+      });
+
+      document.getElementById('selectLanguage').addEventListener('change', (e) => applyLanguage(e.target.value));
+
+      document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.themeOpt));
+      });
+
+      document.getElementById('toggleAutoAccept').addEventListener('change', (e) => {
+        state.autoAccept = e.target.checked;
+        localStorage.setItem('amarfile_auto', state.autoAccept);
+      });
+
+      document.getElementById('toggleSound').addEventListener('change', (e) => {
+        state.sound = e.target.checked;
+        localStorage.setItem('amarfile_sound', state.sound);
+      });
+
+      // File picking
+      document.getElementById('btnPickFiles').addEventListener('click', () => {
+        document.getElementById('hiddenFileInput').click();
+      });
+
+      document.getElementById('hiddenFileInput').addEventListener('change', (e) => {
+        if (e.target.files.length) {
+          sendFilesToTarget(e.target.files);
+          e.target.value = '';
+        }
+      });
+
+      // Text sending
+      document.getElementById('btnSendText').addEventListener('click', () => {
+        const input = document.getElementById('textMessageInput');
+        const text = input.value.trim();
+        if (!text || !state.selectedTarget) return;
+        if (state.selectedTarget.isReal) {
+          channel.postMessage({
+            type: 'text-message',
+            targetId: state.selectedTarget.id,
+            senderName: state.deviceName,
+            text
+          });
+        }
+        input.value = '';
+        closeModal('sendModal');
+        playChime();
+        showToast(translations[state.lang].toastTextSent, 'success');
+      });
+
+      // Incoming modal actions
+      document.getElementById('btnAcceptIncoming').addEventListener('click', () => {
+        if (state.pendingIncoming) {
+          triggerDownload(state.pendingIncoming.fileName, state.pendingIncoming.fileData);
+          state.pendingIncoming = null;
+        }
+        closeModal('incomingModal');
+      });
+
+      document.getElementById('btnDeclineIncoming').addEventListener('click', () => {
+        state.pendingIncoming = null;
+        closeModal('incomingModal');
+      });
+
+      // Clear transfers
+      document.getElementById('btnClearTransfers').addEventListener('click', () => {
+        document.getElementById('transfersList').innerHTML = '';
+        document.getElementById('transfersSection').classList.add('hidden');
+      });
+
+      // Join Room
+      document.getElementById('btnJoinRoom').addEventListener('click', () => {
+        const code = document.getElementById('joinCodeInput').value.trim();
+        if (/^\d{6}$/.test(code)) {
+          closeModal('pairModal');
+          playChime();
+          showToast(translations[state.lang].toastJoined, 'success');
+        } else {
+          showToast(translations[state.lang].toastInvalidCode, 'info');
+        }
+      });
+
+      // Drag and drop on window
+      const dragOverlay = document.getElementById('dragOverlay');
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dragOverlay.classList.remove('hidden');
+        dragOverlay.classList.add('flex');
+      });
+      window.addEventListener('dragleave', (e) => {
+        if (e.target === dragOverlay) {
+          dragOverlay.classList.add('hidden');
+          dragOverlay.classList.remove('flex');
+        }
+      });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragOverlay.classList.add('hidden');
+        dragOverlay.classList.remove('flex');
+        if (e.dataTransfer.files.length) {
+          state.selectedTarget = state.simulatedDevices[0];
+          sendFilesToTarget(e.dataTransfer.files);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
